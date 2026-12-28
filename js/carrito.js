@@ -126,9 +126,21 @@ function comprar(){
         </div>
     `;
 
+    let pedidoEnviandose = false;
     document.getElementById("form-compra").addEventListener("submit", async function(event){
 
         event.preventDefault();
+        // Evitar que se envíe el pedido varias veces
+        if (pedidoEnviandose) return;
+
+        pedidoEnviandose = true;
+
+        const botonOK = event.target.querySelector('button[type="submit"]');
+
+        if (botonOK) {
+        botonOK.disabled = true;
+        botonOK.textContent = "Enviando pedido...";
+        }
 
         const formulario = event.target;
         const datos = new FormData(formulario);
@@ -149,8 +161,12 @@ function comprar(){
             total += precio;
         });
 
+        let gastosEnvio = total >= 30 ? 0 : 5.80;
+        let totalFinal = total + gastosEnvio;
+
         datos.append("productos", productosPedido);
-        datos.append("total", `${total.toFixed(2)} €`);
+        datos.append("gastos_envio", gastosEnvio.toFixed(2) + " €");
+        datos.append("total", `${totalFinal.toFixed(2)} €`);
 
         try {
 
@@ -190,6 +206,13 @@ function comprar(){
 
             } else {
 
+                pedidoEnviandose = false;
+
+                if (botonOK) {
+                    botonOK.disabled = false;
+                    botonOK.textContent = "OK";
+                }
+
                 alert("No se ha podido enviar el pedido. Inténtalo de nuevo.");
 
             }
@@ -197,6 +220,13 @@ function comprar(){
         } catch (error) {
 
             console.error(error);
+
+            pedidoEnviandose = false;
+
+            if (botonOK) {
+                botonOK.disabled = false;
+                botonOK.textContent = "OK";
+            }
 
             alert("Ha ocurrido un error al enviar el pedido.");
 
